@@ -1772,10 +1772,12 @@ class AgentManager:
                     # Block exists in both old and new memory - check if value changed
                     updated_value = new_memory.get_block(label).value
                     if updated_value != agent_state.memory.get_block(label).value:
-                        # update the block if it's changed
-                        # Use block ID from new_memory, not agent_state.memory, because new_memory
-                        # may contain conversation-isolated blocks with different IDs
-                        block_id = new_memory.get_block(label).id
+                        # Update the persisted block for this existing label.
+                        #
+                        # In-step memory objects can carry conversation-local ids.
+                        # Routing updates through the DB-backed block id from the
+                        # current agent state preserves git-backed memory semantics.
+                        block_id = agent_state.memory.get_block(label).id
                         await self.block_manager.update_block_async(
                             block_id=block_id, block_update=BlockUpdate(value=updated_value), actor=actor
                         )
