@@ -99,9 +99,21 @@ class LettaAgentV2(BaseAgentV2):
         self._initialize_state()
 
         # Manager classes
-        self.agent_manager = AgentManager()
+        #
+        # When MemFS-backed git memory is configured, in-agent tool execution
+        # must use the same git-aware managers as the server. Otherwise memory
+        # tools update only Postgres while REST block updates commit to git.
+        from letta.services.block_manager_git import GitEnabledBlockManager
+        from letta.services.memory_repo import MemfsClient
+        from letta.settings import settings
+
+        if settings.memfs_service_url:
+            self.block_manager = GitEnabledBlockManager(memory_repo_manager=MemfsClient(base_url=settings.memfs_service_url))
+        else:
+            self.block_manager = BlockManager()
+
+        self.agent_manager = AgentManager(block_manager=self.block_manager)
         self.archive_manager = ArchiveManager()
-        self.block_manager = BlockManager()
         self.run_manager = RunManager()
         self.message_manager = MessageManager()
         self.passage_manager = PassageManager()

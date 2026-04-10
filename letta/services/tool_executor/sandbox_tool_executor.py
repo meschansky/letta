@@ -139,7 +139,11 @@ class SandboxToolExecutor(ToolExecutor):
 
             # Update agent memory if needed
             if tool_execution_result.agent_state is not None:
-                await AgentManager().update_memory_if_changed_async(agent_state.id, tool_execution_result.agent_state.memory, actor)
+                await self.agent_manager.update_memory_if_changed_async(
+                    agent_state.id,
+                    tool_execution_result.agent_state.memory,
+                    actor,
+                )
 
             return tool_execution_result
 
